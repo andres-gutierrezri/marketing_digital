@@ -1,0 +1,252 @@
+{% extends 'app_1/ecommerce/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Productos Disponibles - E-commerce{% endblock %}
+
+{% block content %}
+<ol class="breadcrumb page-breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'ecommerce_dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Productos</li>
+    <li class="position-absolute pos-top pos-right d-none d-sm-block"><span class="js-get-date"></span></li>
+</ol>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-shopping-bag"></i> Catálogo de Productos
+        <small>Explora {{ page_obj.paginator.count|default:0 }} productos disponibles</small>
+    </h1>
+</div>
+
+<!-- Filters Section -->
+<div class="row">
+    <div class="col-12">
+        <div id="panel-filters" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    Filtros <span class="fw-300"><i>refina tu búsqueda</i></span>
+                </h2>
+                <div class="panel-toolbar">
+                    <button class="btn btn-panel" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <form method="get" action="{% url 'product_list' %}" class="form-row align-items-center">
+                        <!-- Search -->
+                        <div class="col-md-3 mb-3">
+                            <label for="search">Búsqueda</label>
+                            <input type="text" name="search" id="search" class="form-control"
+                                   placeholder="Buscar producto..." value="{{ current_search }}">
+                        </div>
+
+                        <!-- Category Filter -->
+                        <div class="col-md-2 mb-3">
+                            <label for="category">Categoría</label>
+                            <select name="category" id="category" class="form-control auto-submit">
+                                <option value="">Todas</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if cat.id|stringformat:"s" == current_category %}selected{% endif %}>
+                                        {{ cat.name }} ({{ cat.available_count }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Condition Filter -->
+                        <div class="col-md-2 mb-3">
+                            <label for="condition">Condición</label>
+                            <select name="condition" id="condition" class="form-control auto-submit">
+                                <option value="">Todas</option>
+                                {% for value, label in conditions %}
+                                    <option value="{{ value }}" {% if value == current_condition %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Size Filter -->
+                        <div class="col-md-2 mb-3">
+                            <label for="size">Talla</label>
+                            <select name="size" id="size" class="form-control auto-submit">
+                                <option value="">Todas</option>
+                                {% for value, label in sizes %}
+                                    <option value="{{ value }}" {% if value == current_size %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Sort -->
+                        <div class="col-md-2 mb-3">
+                            <label for="sort">Ordenar por</label>
+                            <select name="sort" id="sort" class="form-control auto-submit">
+                                <option value="-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Más recientes</option>
+                                <option value="created_at" {% if current_sort == 'created_at' %}selected{% endif %}>Más antiguos</option>
+                                <option value="price" {% if current_sort == 'price' %}selected{% endif %}>Precio: menor a mayor</option>
+                                <option value="-price" {% if current_sort == '-price' %}selected{% endif %}>Precio: mayor a menor</option>
+                                <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Nombre: A-Z</option>
+                                <option value="-name" {% if current_sort == '-name' %}selected{% endif %}>Nombre: Z-A</option>
+                            </select>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="col-md-1 mb-3">
+                            <label>&nbsp;</label>
+                            <div class="d-flex">
+                                <button type="submit" class="btn btn-primary btn-sm mr-1">
+                                    <i class="fal fa-search"></i>
+                                </button>
+                                <a href="{% url 'product_list' %}" class="btn btn-secondary btn-sm clear-filters">
+                                    <i class="fal fa-times"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="row">
+    {% if products %}
+        {% for product in products %}
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 mb-4 animate-on-scroll">
+            <div class="product-card">
+                <!-- Product Image -->
+                <a href="{% url 'product_detail' product.pk %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-card-img" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'proyecto/img/demo/gallery/1.jpg' %}" class="product-card-img" alt="{{ product.name }}">
+                    {% endif %}
+                </a>
+
+                <!-- Product Body -->
+                <div class="product-card-body">
+                    <!-- Category Badge -->
+                    <div class="mb-2">
+                        <span class="badge badge-secondary">{{ product.category.name }}</span>
+                        <span class="badge {{ product.get_condition_badge_class }}">
+                            {{ product.get_condition_display }}
+                        </span>
+                    </div>
+
+                    <!-- Product Title -->
+                    <h5 class="product-card-title">
+                        <a href="{% url 'product_detail' product.pk %}" class="text-dark">
+                            {{ product.name }}
+                        </a>
+                    </h5>
+
+                    <!-- Product Description (truncated) -->
+                    <p class="text-muted small mb-2">
+                        {{ product.description|truncatewords:15 }}
+                    </p>
+
+                    <!-- Size -->
+                    <p class="mb-2">
+                        <small class="text-muted">
+                            <i class="fal fa-ruler mr-1"></i> Talla: {{ product.get_size_display }}
+                        </small>
+                    </p>
+
+                    <!-- Price -->
+                    <div class="product-card-price">
+                        ${{ product.price|floatformat:0|intcomma }}
+                    </div>
+
+                    <!-- Seller Info -->
+                    <p class="small text-muted mb-0">
+                        <i class="fal fa-user mr-1"></i> {{ product.seller.get_full_name }}
+                    </p>
+                </div>
+
+                <!-- Product Footer -->
+                <div class="product-card-footer">
+                    <a href="{% url 'product_detail' product.pk %}" class="btn btn-primary btn-block btn-sm">
+                        <i class="fal fa-eye mr-1"></i> Ver Detalles
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+                <h4 class="alert-heading"><i class="fal fa-info-circle mr-2"></i>No se encontraron productos</h4>
+                <p>No hay productos disponibles con los filtros seleccionados.</p>
+                <hr>
+                <p class="mb-0">
+                    <a href="{% url 'product_list' %}" class="btn btn-info">Limpiar Filtros</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'product_create' %}" class="btn btn-success ml-2">
+                            <i class="fal fa-plus mr-1"></i> Publicar Producto
+                        </a>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="Page navigation">
+            <ul class="pagination pagination-custom justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_condition %}&condition={{ current_condition }}{% endif %}{% if current_size %}&size={{ current_size }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+                            <i class="fal fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_condition %}&condition={{ current_condition }}{% endif %}{% if current_size %}&size={{ current_size }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+                            <i class="fal fa-angle-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_condition %}&condition={{ current_condition }}{% endif %}{% if current_size %}&size={{ current_size }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+                            <i class="fal fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_condition %}&condition={{ current_condition }}{% endif %}{% if current_size %}&size={{ current_size }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+                            <i class="fal fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <p class="text-center text-muted">
+            Mostrando productos {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} en total
+        </p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Auto-submit on filter change is handled by custom.js
+    });
+</script>
+{% endblock %}

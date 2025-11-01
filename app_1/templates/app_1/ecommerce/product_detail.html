@@ -1,0 +1,209 @@
+{% extends 'app_1/ecommerce/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ product.name }} - Detalle del Producto{% endblock %}
+
+{% block content %}
+<ol class="breadcrumb page-breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'ecommerce_dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Productos</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+    <li class="position-absolute pos-top pos-right d-none d-sm-block"><span class="js-get-date"></span></li>
+</ol>
+
+<div class="row">
+    <!-- Product Image -->
+    <div class="col-lg-6">
+        <div id="panel-image" class="panel">
+            <div class="panel-container show">
+                <div class="panel-content p-0">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-detail-image w-100" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'proyecto/img/demo/gallery/1.jpg' %}" class="product-detail-image w-100" alt="{{ product.name }}">
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="col-lg-6">
+        <div id="panel-details" class="panel">
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <!-- Category Badge -->
+                    <div class="mb-3">
+                        <span class="badge badge-info badge-pill">{{ product.category.name }}</span>
+                    </div>
+
+                    <!-- Product Title -->
+                    <h1 class="product-detail-title">{{ product.name }}</h1>
+
+                    <!-- Condition Badge -->
+                    <div class="mb-3">
+                        <span class="badge {{ product.get_condition_badge_class }} badge-lg">
+                            {{ product.get_condition_display }}
+                        </span>
+                        {% if product.is_sold %}
+                            <span class="badge badge-danger badge-lg ml-2">VENDIDO</span>
+                        {% else %}
+                            <span class="badge badge-success badge-lg ml-2">DISPONIBLE</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Price -->
+                    <div class="product-detail-price">
+                        ${{ product.price|floatformat:0|intcomma }}
+                    </div>
+
+                    <!-- Product Meta -->
+                    <div class="product-meta">
+                        <div class="product-meta-item">
+                            <span class="product-meta-label">
+                                <i class="fal fa-ruler mr-1"></i> Talla:
+                            </span>
+                            <span class="product-meta-value">{{ product.get_size_display }}</span>
+                        </div>
+                        <div class="product-meta-item">
+                            <span class="product-meta-label">
+                                <i class="fal fa-user mr-1"></i> Vendedor:
+                            </span>
+                            <span class="product-meta-value">{{ product.seller.get_full_name }}</span>
+                        </div>
+                        <div class="product-meta-item">
+                            <span class="product-meta-label">
+                                <i class="fal fa-calendar mr-1"></i> Publicado:
+                            </span>
+                            <span class="product-meta-value">{{ product.created_at|date:"d/m/Y" }}</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Product Description -->
+                    <h4 class="mb-3">Descripción</h4>
+                    <div class="product-detail-description">
+                        {{ product.description|linebreaks }}
+                    </div>
+
+                    <hr>
+
+                    <!-- Actions -->
+                    {% if is_seller %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fal fa-info-circle mr-2"></i>
+                            <strong>Este es tu producto.</strong> Puedes editarlo desde el panel de administración.
+                        </div>
+                    {% else %}
+                        {% if product.is_sold %}
+                            <button class="btn btn-lg btn-secondary btn-block" disabled>
+                                <i class="fal fa-times-circle mr-2"></i> Producto No Disponible
+                            </button>
+                        {% else %}
+                            <button class="btn btn-lg btn-primary btn-block" onclick="addToCart({{ product.pk }})">
+                                <i class="fal fa-shopping-cart mr-2"></i> Añadir al Carrito
+                            </button>
+                            <p class="text-center text-muted mt-2">
+                                <small>
+                                    <i class="fal fa-shield-check mr-1"></i>
+                                    Compra segura garantizada
+                                </small>
+                            </p>
+                        {% endif %}
+                    {% endif %}
+
+                    <!-- Share Buttons -->
+                    <div class="mt-4">
+                        <p class="text-muted mb-2"><strong>Compartir:</strong></p>
+                        <div class="d-flex">
+                            <a href="#" class="btn btn-sm btn-icon btn-outline-secondary mr-2" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="btn btn-sm btn-icon btn-outline-secondary mr-2" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-sm btn-icon btn-outline-secondary mr-2" title="WhatsApp">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            <a href="#" class="btn btn-sm btn-icon btn-outline-secondary" title="Email">
+                                <i class="fal fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products -->
+{% if related_products %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div id="panel-related" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    Productos Relacionados <span class="fw-300"><i>de la misma categoría</i></span>
+                </h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="row">
+                        {% for related in related_products %}
+                        <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
+                            <div class="product-card">
+                                <a href="{% url 'product_detail' related.pk %}">
+                                    {% if related.image %}
+                                        <img src="{{ related.image.url }}" class="product-card-img" alt="{{ related.name }}">
+                                    {% else %}
+                                        <img src="{% static 'proyecto/img/demo/gallery/1.jpg' %}" class="product-card-img" alt="{{ related.name }}">
+                                    {% endif %}
+                                </a>
+                                <div class="product-card-body">
+                                    <span class="badge {{ related.get_condition_badge_class }} mb-2">
+                                        {{ related.get_condition_display }}
+                                    </span>
+                                    <h6 class="product-card-title">
+                                        <a href="{% url 'product_detail' related.pk %}" class="text-dark">
+                                            {{ related.name|truncatewords:5 }}
+                                        </a>
+                                    </h6>
+                                    <div class="product-card-price">
+                                        ${{ related.price|floatformat:0|intcomma }}
+                                    </div>
+                                </div>
+                                <div class="product-card-footer">
+                                    <a href="{% url 'product_detail' related.pk %}" class="btn btn-primary btn-block btn-sm">
+                                        Ver Detalles
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Back to Products -->
+<div class="row">
+    <div class="col-12">
+        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+            <i class="fal fa-arrow-left mr-2"></i> Volver al Catálogo
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Placeholder para función de añadir al carrito
+    // La función addToCart está definida en custom.js
+</script>
+{% endblock %}

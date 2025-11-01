@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}E-commerce Ropa{% endblock %} - Plataforma de Venta</title>
+    <meta name="description" content="{% block description %}Plataforma de venta de ropa nueva y usada{% endblock %}">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=no, minimal-ui">
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-tap-highlight" content="no">
+
+    <!-- Base CSS from SmartAdmin -->
+    <link rel="stylesheet" media="screen, print" href="{% static 'proyecto/css/vendors.bundle.css' %}">
+    <link rel="stylesheet" media="screen, print" href="{% static 'proyecto/css/app.bundle.css' %}">
+    <link rel="stylesheet" media="screen, print" href="{% static 'proyecto/css/skins/skin-master.css' %}">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" media="screen, print" href="{% static 'app_1/css/custom.css' %}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'proyecto/img/favicon/favicon-32x32.png' %}">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body class="mod-bg-1 mod-nav-link">
+    <!-- Theme Settings Script -->
+    <script>
+        'use strict';
+        var classHolder = document.getElementsByTagName("BODY")[0],
+            themeSettings = (localStorage.getItem('themeSettings')) ? JSON.parse(localStorage.getItem('themeSettings')) : {},
+            themeOptions = themeSettings.themeOptions || '';
+
+        if (themeSettings.themeOptions) {
+            classHolder.className = themeSettings.themeOptions;
+        }
+
+        var saveSettings = function() {
+            themeSettings.themeOptions = String(classHolder.className).split(/[^\w-]+/).filter(function(item) {
+                return /^(nav|header|footer|mod|display)-/i.test(item);
+            }).join(' ');
+            localStorage.setItem('themeSettings', JSON.stringify(themeSettings));
+        }
+    </script>
+
+    <!-- BEGIN Page Wrapper -->
+    <div class="page-wrapper">
+        <div class="page-inner">
+            <!-- BEGIN Left Aside -->
+            <aside class="page-sidebar">
+                <div class="page-logo">
+                    <a href="{% url 'ecommerce_dashboard' %}" class="page-logo-link press-scale-down d-flex align-items-center position-relative">
+                        <img src="{% static 'app_1/img/logo.png' %}" alt="E-commerce Ropa" aria-roledescription="logo">
+                        <span class="page-logo-text mr-1">E-Shop Ropa</span>
+                    </a>
+                </div>
+
+                <!-- BEGIN PRIMARY NAVIGATION -->
+                <nav id="js-primary-nav" class="primary-nav" role="navigation">
+                    <!-- User Info Card -->
+                    <div class="info-card">
+                        <img src="{% static 'proyecto/img/demo/avatars/avatar-admin.png' %}" class="profile-image rounded-circle" alt="{{ user.get_full_name }}">
+                        <div class="info-card-text">
+                            <a href="{% url 'user_profile' %}" class="d-flex align-items-center text-white">
+                                <span class="text-truncate text-truncate-sm d-inline-block">
+                                    {{ user.get_full_name }}
+                                </span>
+                            </a>
+                            <span class="d-inline-block text-truncate text-truncate-sm">{{ user.email }}</span>
+                        </div>
+                        <img src="{% static 'proyecto/img/card-backgrounds/cover-2-lg.png' %}" class="cover" alt="cover">
+                    </div>
+
+                    <!-- Navigation Menu -->
+                    <ul id="js-nav-menu" class="nav-menu">
+                        <!-- Dashboard -->
+                        <li {% if request.resolver_match.url_name == 'ecommerce_dashboard' %}class="active"{% endif %}>
+                            <a href="{% url 'ecommerce_dashboard' %}" title="Dashboard" data-filter-tags="dashboard inicio">
+                                <i class="fal fa-chart-line"></i>
+                                <span class="nav-link-text">Dashboard</span>
+                            </a>
+                        </li>
+
+                        <!-- Productos -->
+                        <li {% if 'product' in request.resolver_match.url_name %}class="active open"{% endif %}>
+                            <a href="#" title="Productos" data-filter-tags="productos catalogo">
+                                <i class="fal fa-tshirt"></i>
+                                <span class="nav-link-text">Productos</span>
+                            </a>
+                            <ul>
+                                <li {% if request.resolver_match.url_name == 'product_list' %}class="active"{% endif %}>
+                                    <a href="{% url 'product_list' %}" title="Ver Productos">
+                                        <span class="nav-link-text">Ver Productos</span>
+                                    </a>
+                                </li>
+                                <li {% if request.resolver_match.url_name == 'product_create' %}class="active"{% endif %}>
+                                    <a href="{% url 'product_create' %}" title="Vender Ropa">
+                                        <span class="nav-link-text">Vender Ropa</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- Mi Perfil -->
+                        <li {% if request.resolver_match.url_name == 'user_profile' %}class="active"{% endif %}>
+                            <a href="{% url 'user_profile' %}" title="Mi Perfil" data-filter-tags="perfil usuario">
+                                <i class="fal fa-user-circle"></i>
+                                <span class="nav-link-text">Mi Perfil</span>
+                            </a>
+                        </li>
+
+                        <!-- Separador -->
+                        <li class="nav-title">Cuenta</li>
+
+                        <!-- Cerrar Sesión -->
+                        <li>
+                            <a href="{% url 'logout' %}" title="Cerrar Sesión" data-filter-tags="logout salir">
+                                <i class="fal fa-sign-out"></i>
+                                <span class="nav-link-text">Cerrar Sesión</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="filter-message js-filter-message bg-success-600"></div>
+                </nav>
+                <!-- END PRIMARY NAVIGATION -->
+            </aside>
+            <!-- END Left Aside -->
+
+            <!-- BEGIN Page Content -->
+            <div class="page-content-wrapper">
+                <!-- BEGIN Page Header -->
+                <header class="page-header" role="banner">
+                    <!-- App Logo for Mobile -->
+                    <div class="page-logo">
+                        <a href="{% url 'ecommerce_dashboard' %}" class="page-logo-link press-scale-down d-flex align-items-center">
+                            <img src="{% static 'app_1/img/logo.png' %}" alt="E-commerce" aria-roledescription="logo">
+                            <span class="page-logo-text mr-1">E-Shop</span>
+                        </a>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <div class="hidden-md-down dropdown-icon-menu position-relative">
+                        <a href="#" class="header-btn btn js-waves-off" data-action="toggle" data-class="nav-function-hidden" title="Hide Navigation">
+                            <i class="ni ni-menu"></i>
+                        </a>
+                    </div>
+
+                    <!-- Mobile Search -->
+                    <div class="hidden-lg-up">
+                        <a href="#" class="header-btn btn press-scale-down" data-action="toggle" data-class="mobile-nav-on">
+                            <i class="ni ni-menu"></i>
+                        </a>
+                    </div>
+
+                    <!-- Header Right Section -->
+                    <div class="ml-auto d-flex">
+                        <!-- User Menu -->
+                        <div>
+                            <a href="#" data-toggle="dropdown" class="header-icon d-flex align-items-center justify-content-center ml-2">
+                                <img src="{% static 'proyecto/img/demo/avatars/avatar-admin.png' %}" class="profile-image rounded-circle" alt="{{ user.get_full_name }}">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-animated dropdown-lg">
+                                <div class="dropdown-header bg-trans-gradient d-flex flex-row py-4 rounded-top">
+                                    <div class="d-flex flex-row align-items-center mt-1 mb-1 color-white">
+                                        <span class="mr-2">
+                                            <img src="{% static 'proyecto/img/demo/avatars/avatar-admin.png' %}" class="rounded-circle profile-image" alt="{{ user.get_full_name }}">
+                                        </span>
+                                        <div class="info-card-text">
+                                            <div class="fs-lg text-truncate text-truncate-lg">{{ user.get_full_name }}</div>
+                                            <span class="text-truncate text-truncate-md opacity-80">{{ user.email }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dropdown-divider m-0"></div>
+                                <a href="{% url 'user_profile' %}" class="dropdown-item">
+                                    <span>Mi Perfil</span>
+                                </a>
+                                <a href="{% url 'product_list' %}" class="dropdown-item">
+                                    <span>Ver Productos</span>
+                                </a>
+                                <div class="dropdown-divider m-0"></div>
+                                <a href="{% url 'logout' %}" class="dropdown-item fw-500 pt-3 pb-3">
+                                    <span>Cerrar Sesión</span>
+                                    <span class="float-right fw-n">&commat;{{ user.email }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <!-- END Page Header -->
+
+                <!-- BEGIN Page Content -->
+                <main id="js-page-content" role="main" class="page-content">
+                    <!-- Django Messages -->
+                    {% if messages %}
+                        <div class="notifications-container">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% block content %}
+                    <!-- Page content goes here -->
+                    {% endblock %}
+                </main>
+                <!-- END Page Content -->
+
+                <!-- BEGIN Page Footer -->
+                <footer class="page-footer" role="contentinfo">
+                    <div class="d-flex align-items-center flex-1 text-muted">
+                        <span class="hidden-md-down fw-700">{{ 'now'|date:'Y' }} &copy; E-commerce Ropa - Plataforma de venta online</span>
+                    </div>
+                    <div>
+                        <ul class="list-table m-0">
+                            <li><a href="{% url 'ecommerce_dashboard' %}" class="text-secondary fw-700">Dashboard</a></li>
+                            <li class="pl-3"><a href="{% url 'product_list' %}" class="text-secondary fw-700">Productos</a></li>
+                            <li class="pl-3"><a href="{% url 'user_profile' %}" class="text-secondary fw-700">Mi Perfil</a></li>
+                        </ul>
+                    </div>
+                </footer>
+                <!-- END Page Footer -->
+            </div>
+            <!-- END Page Content -->
+        </div>
+    </div>
+    <!-- END Page Wrapper -->
+
+    <!-- Base Scripts from SmartAdmin -->
+    <script src="{% static 'proyecto/js/vendors.bundle.js' %}"></script>
+    <script src="{% static 'proyecto/js/app.bundle.js' %}"></script>
+
+    <!-- Custom Scripts -->
+    <script src="{% static 'app_1/js/custom.js' %}"></script>
+
+    {% block scripts %}{% endblock %}
+
+    <!-- Initialize Page -->
+    <script>
+        $(document).ready(function() {
+            // Initialize navigation
+            if (typeof initApp !== 'undefined') {
+                initApp.pushStateInit();
+            }
+        });
+    </script>
+</body>
+</html>

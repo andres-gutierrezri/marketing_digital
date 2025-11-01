@@ -1,0 +1,283 @@
+{% extends 'app_1/ecommerce/base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"Publicar Producto" }} - E-commerce{% endblock %}
+
+{% block content %}
+<ol class="breadcrumb page-breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'ecommerce_dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Productos</a></li>
+    <li class="breadcrumb-item active">{{ title|default:"Nuevo Producto" }}</li>
+    <li class="position-absolute pos-top pos-right d-none d-sm-block"><span class="js-get-date"></span></li>
+</ol>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-plus-circle"></i> {{ title|default:"Publicar Producto" }}
+        <small>Completa el formulario para publicar tu producto</small>
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div id="panel-form" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    Información del Producto <span class="fw-300"><i>completa todos los campos</i></span>
+                </h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <form method="post" enctype="multipart/form-data" class="form-custom" data-validate>
+                        {% csrf_token %}
+
+                        <!-- Form Errors -->
+                        {% if form.errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <h4 class="alert-heading">
+                                    <i class="fal fa-exclamation-triangle mr-2"></i>
+                                    Error en el formulario
+                                </h4>
+                                <ul class="mb-0">
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                            <li>{{ field.label }}: {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <!-- Product Name -->
+                        <div class="form-group">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                Nombre del Producto <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   name="{{ form.name.name }}"
+                                   id="{{ form.name.id_for_label }}"
+                                   class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+                                   placeholder="Ej: Camiseta polo Ralph Lauren"
+                                   value="{{ form.name.value|default:'' }}"
+                                   required
+                                   maxlength="200">
+                            <small class="form-text text-muted">
+                                Ingresa un nombre descriptivo para tu producto
+                            </small>
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Descripción <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="{{ form.description.name }}"
+                                      id="{{ form.description.id_for_label }}"
+                                      class="form-control {% if form.description.errors %}is-invalid{% endif %}"
+                                      rows="6"
+                                      placeholder="Describe detalladamente el producto: características, estado, medidas, etc."
+                                      required
+                                      maxlength="1000">{{ form.description.value|default:'' }}</textarea>
+                            <small class="form-text text-muted">
+                                Describe las características, estado y cualquier detalle relevante
+                            </small>
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Price -->
+                        <div class="form-group">
+                            <label for="{{ form.price.id_for_label }}" class="form-label">
+                                Precio <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$</span>
+                                </div>
+                                <input type="number"
+                                       name="{{ form.price.name }}"
+                                       id="{{ form.price.id_for_label }}"
+                                       class="form-control {% if form.price.errors %}is-invalid{% endif %}"
+                                       placeholder="0.00"
+                                       value="{{ form.price.value|default:'' }}"
+                                       step="0.01"
+                                       min="0"
+                                       required>
+                                {% if form.price.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.price.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <small class="form-text text-muted">
+                                Ingresa el precio en tu moneda local
+                            </small>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="form-group">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                Categoría <span class="text-danger">*</span>
+                            </label>
+                            <select name="{{ form.category.name }}"
+                                    id="{{ form.category.id_for_label }}"
+                                    class="form-control {% if form.category.errors %}is-invalid{% endif %}"
+                                    required>
+                                <option value="">Selecciona una categoría...</option>
+                                {{ form.category }}
+                            </select>
+                            <small class="form-text text-muted">
+                                Selecciona la categoría que mejor describa tu producto
+                            </small>
+                            {% if form.category.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.category.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Condition -->
+                        <div class="form-group">
+                            <label for="{{ form.condition.id_for_label }}" class="form-label">
+                                Condición <span class="text-danger">*</span>
+                            </label>
+                            <select name="{{ form.condition.name }}"
+                                    id="{{ form.condition.id_for_label }}"
+                                    class="form-control {% if form.condition.errors %}is-invalid{% endif %}"
+                                    required>
+                                {{ form.condition }}
+                            </select>
+                            <small class="form-text text-muted">
+                                Indica el estado actual del producto
+                            </small>
+                            {% if form.condition.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.condition.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Size -->
+                        <div class="form-group">
+                            <label for="{{ form.size.id_for_label }}" class="form-label">
+                                Talla <span class="text-danger">*</span>
+                            </label>
+                            <select name="{{ form.size.name }}"
+                                    id="{{ form.size.id_for_label }}"
+                                    class="form-control {% if form.size.errors %}is-invalid{% endif %}"
+                                    required>
+                                {{ form.size }}
+                            </select>
+                            <small class="form-text text-muted">
+                                Selecciona la talla del producto
+                            </small>
+                            {% if form.size.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.size.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image -->
+                        <div class="form-group">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">
+                                Imagen del Producto
+                            </label>
+                            <div class="custom-file">
+                                <input type="file"
+                                       name="{{ form.image.name }}"
+                                       id="{{ form.image.id_for_label }}"
+                                       class="custom-file-input {% if form.image.errors %}is-invalid{% endif %}"
+                                       accept="image/*">
+                                <label class="custom-file-label" for="{{ form.image.id_for_label }}">
+                                    Seleccionar imagen...
+                                </label>
+                                {% if form.image.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.image.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <small class="form-text text-muted">
+                                Sube una foto clara del producto. Formatos aceptados: JPG, PNG, GIF (máx. 5MB)
+                            </small>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Submit Buttons -->
+                        <div class="form-group mb-0">
+                            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                                <i class="fal fa-check mr-2"></i>
+                                {{ button_text|default:"Publicar Producto" }}
+                            </button>
+                            <a href="{% url 'product_list' %}" class="btn btn-secondary btn-lg btn-block mt-2">
+                                <i class="fal fa-times mr-2"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div id="panel-help" class="panel">
+            <div class="panel-hdr bg-fusion-50">
+                <h2>
+                    <i class="fal fa-lightbulb mr-2"></i> Consejos para una buena publicación
+                </h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fal fa-check-circle text-success mr-2"></i>
+                            <strong>Título claro:</strong> Usa un nombre descriptivo y fácil de buscar
+                        </li>
+                        <li class="mb-2">
+                            <i class="fal fa-check-circle text-success mr-2"></i>
+                            <strong>Descripción detallada:</strong> Incluye medidas, estado, marca y características
+                        </li>
+                        <li class="mb-2">
+                            <i class="fal fa-check-circle text-success mr-2"></i>
+                            <strong>Fotos de calidad:</strong> Usa imágenes bien iluminadas y desde varios ángulos
+                        </li>
+                        <li class="mb-2">
+                            <i class="fal fa-check-circle text-success mr-2"></i>
+                            <strong>Precio justo:</strong> Investiga precios similares antes de publicar
+                        </li>
+                        <li class="mb-2">
+                            <i class="fal fa-check-circle text-success mr-2"></i>
+                            <strong>Honestidad:</strong> Sé transparente sobre el estado del producto
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Update custom file input label
+        $('.custom-file-input').on('change', function() {
+            var fileName = $(this).val().split('\\').pop();
+            $(this).next('.custom-file-label').html(fileName || 'Seleccionar imagen...');
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,359 @@
+{% extends 'app_1/ecommerce/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Mi Perfil - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<ol class="breadcrumb page-breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'ecommerce_dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Mi Perfil</li>
+    <li class="position-absolute pos-top pos-right d-none d-sm-block"><span class="js-get-date"></span></li>
+</ol>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-user-circle"></i> Mi Perfil
+        <small>{{ user.email }}</small>
+    </h1>
+</div>
+
+<!-- User Stats Row -->
+<div class="row user-stats mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card bg-gradient-custom">
+            <div class="stat-card-value">{{ total_products_count|default:0 }}</div>
+            <div class="stat-card-label">Total Productos</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+            <div class="stat-card-value">{{ total_sales_count|default:0 }}</div>
+            <div class="stat-card-label">Productos Vendidos</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card" style="background: linear-gradient(135deg, #17a2b8 0%, #6610f2 100%);">
+            <div class="stat-card-value">{{ total_purchases_count|default:0 }}</div>
+            <div class="stat-card-label">Compras Realizadas</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);">
+            <div class="stat-card-value">${{ total_revenue|floatformat:0|intcomma }}</div>
+            <div class="stat-card-label">Ingresos Totales</div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" data-toggle="tab" href="#tab-products-sale" role="tab">
+            <i class="fal fa-tags mr-1"></i> En Venta ({{ products_for_sale.count }})
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-toggle="tab" href="#tab-products-sold" role="tab">
+            <i class="fal fa-check-circle mr-1"></i> Vendidos ({{ products_sold.count }})
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-toggle="tab" href="#tab-purchases" role="tab">
+            <i class="fal fa-shopping-bag mr-1"></i> Mis Compras ({{ purchase_orders.count }})
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-toggle="tab" href="#tab-sales" role="tab">
+            <i class="fal fa-dollar-sign mr-1"></i> Mis Ventas ({{ sales_orders.count }})
+        </a>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content p-3 bg-white border border-top-0">
+    <!-- Products for Sale Tab -->
+    <div class="tab-pane fade show active" id="tab-products-sale" role="tabpanel">
+        <h3 class="mb-4">Productos en Venta</h3>
+        {% if products_for_sale %}
+            <div class="table-responsive">
+                <table class="table table-hover products-table">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th class="text-center">Precio</th>
+                            <th class="text-center">Condición</th>
+                            <th class="text-center">Publicado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products_for_sale %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="product-thumbnail" alt="{{ product.name }}">
+                                {% else %}
+                                    <img src="{% static 'proyecto/img/demo/gallery/1.jpg' %}" class="product-thumbnail" alt="{{ product.name }}">
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                <br>
+                                <small class="text-muted">Talla: {{ product.get_size_display }}</small>
+                            </td>
+                            <td>{{ product.category.name }}</td>
+                            <td class="text-center fw-500">${{ product.price|floatformat:0|intcomma }}</td>
+                            <td class="text-center">
+                                <span class="badge {{ product.get_condition_badge_class }}">
+                                    {{ product.get_condition_display }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <small>{{ product.created_at|date:"d/m/Y" }}</small>
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-info" title="Ver detalles">
+                                    <i class="fal fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                <strong>No tienes productos en venta.</strong>
+                <a href="{% url 'product_create' %}">¡Publica tu primer producto ahora!</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Products Sold Tab -->
+    <div class="tab-pane fade" id="tab-products-sold" role="tabpanel">
+        <h3 class="mb-4">Productos Vendidos</h3>
+        {% if products_sold %}
+            <div class="table-responsive">
+                <table class="table table-hover products-table">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th class="text-center">Precio</th>
+                            <th class="text-center">Vendido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products_sold %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="product-thumbnail" alt="{{ product.name }}">
+                                {% else %}
+                                    <img src="{% static 'proyecto/img/demo/gallery/1.jpg' %}" class="product-thumbnail" alt="{{ product.name }}">
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                <br>
+                                <small class="text-muted">Talla: {{ product.get_size_display }}</small>
+                            </td>
+                            <td>{{ product.category.name }}</td>
+                            <td class="text-center fw-500">${{ product.price|floatformat:0|intcomma }}</td>
+                            <td class="text-center">
+                                <small>{{ product.updated_at|date:"d/m/Y" }}</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                Aún no has vendido ningún producto.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Purchases Tab -->
+    <div class="tab-pane fade" id="tab-purchases" role="tabpanel">
+        <h3 class="mb-4">Mis Compras</h3>
+        {% if purchase_orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Orden #</th>
+                            <th>Productos</th>
+                            <th class="text-center">Total</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in purchase_orders %}
+                        <tr>
+                            <td class="fw-500">{{ order.id }}</td>
+                            <td>
+                                {% for item in order.items.all %}
+                                    {{ item.quantity }}x {{ item.product.name }}
+                                    {% if not forloop.last %}<br>{% endif %}
+                                {% endfor %}
+                            </td>
+                            <td class="text-center fw-500">${{ order.total_price|floatformat:0|intcomma }}</td>
+                            <td class="text-center">
+                                {% if order.is_completed %}
+                                    <span class="badge badge-success">Completada</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <small>{{ order.created_at|date:"d/m/Y" }}</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                <strong>No has realizado compras aún.</strong>
+                <a href="{% url 'product_list' %}">¡Explora productos disponibles!</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Sales Tab -->
+    <div class="tab-pane fade" id="tab-sales" role="tabpanel">
+        <h3 class="mb-4">Mis Ventas</h3>
+        {% if sales_orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Orden #</th>
+                            <th>Comprador</th>
+                            <th>Productos</th>
+                            <th class="text-center">Total</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in sales_orders %}
+                        <tr>
+                            <td class="fw-500">{{ order.id }}</td>
+                            <td>{{ order.buyer.get_full_name }}</td>
+                            <td>
+                                {% for item in order.items.all %}
+                                    {% if item.product.seller == user %}
+                                        {{ item.quantity }}x {{ item.product.name }}
+                                        {% if not forloop.last %}<br>{% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td class="text-center fw-500">${{ order.total_price|floatformat:0|intcomma }}</td>
+                            <td class="text-center">
+                                {% if order.is_completed %}
+                                    <span class="badge badge-success">Completada</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <small>{{ order.created_at|date:"d/m/Y" }}</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                Aún no has vendido ningún producto.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Active Sessions -->
+{% if active_sessions.count > 0 %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div id="panel-sessions" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    Sesiones Activas <span class="fw-300"><i>{{ active_sessions.count }} sesión(es)</i></span>
+                </h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Dispositivo</th>
+                                    <th>IP</th>
+                                    <th>Última Actividad</th>
+                                    <th class="text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in active_sessions %}
+                                <tr {% if session.session_key == current_session_key %}class="table-success"{% endif %}>
+                                    <td>
+                                        {{ session.get_device_info }}
+                                        {% if session.session_key == current_session_key %}
+                                            <span class="badge badge-success ml-2">Sesión Actual</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ session.ip_address|default:"Desconocida" }}</td>
+                                    <td>{{ session.last_activity|timesince }} atrás</td>
+                                    <td class="text-center">
+                                        {% if session.session_key != current_session_key %}
+                                            <form method="post" action="{% url 'terminate_session' session.session_key %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-xs btn-danger"
+                                                        data-confirm="¿Estás seguro de cerrar esta sesión?">
+                                                    <i class="fal fa-times"></i> Cerrar
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-muted">Activa</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Initialize DataTables if available
+        if (typeof $.fn.DataTable !== 'undefined') {
+            $('.products-table').DataTable({
+                pageLength: 10,
+                order: [[5, 'desc']], // Sort by date
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.11.5/i18n/es-ES.json'
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
