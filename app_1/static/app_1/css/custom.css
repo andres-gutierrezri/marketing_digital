@@ -1,0 +1,483 @@
+/**
+ * Estilos personalizados para la aplicación de E-commerce
+ * Complementa los estilos de SmartAdmin v4.5.1
+ */
+
+/* ==========================================================================
+   VARIABLES Y CONFIGURACIÓN GENERAL
+   ========================================================================== */
+
+:root {
+    --primary-color: #886ab5;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+    --border-radius: 0.25rem;
+    --transition-speed: 0.3s;
+}
+
+/* ==========================================================================
+   PRODUCTOS - TARJETAS
+   ========================================================================== */
+
+.product-card {
+    border: 1px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    transition: all var(--transition-speed) ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    border-color: var(--primary-color);
+}
+
+.product-card-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-top-left-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius);
+}
+
+.product-card-body {
+    padding: 1rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--dark-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.product-card-price {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.product-card-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* ==========================================================================
+   BADGES DE CONDICIÓN
+   ========================================================================== */
+
+.condition-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.condition-new {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.condition-like-new {
+    background-color: var(--info-color);
+    color: white;
+}
+
+.condition-good {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.condition-fair {
+    background-color: var(--warning-color);
+    color: var(--dark-color);
+}
+
+/* ==========================================================================
+   FILTROS Y BÚSQUEDA
+   ========================================================================== */
+
+.filter-section {
+    background-color: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.filter-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--dark-color);
+}
+
+.filter-group {
+    margin-bottom: 1rem;
+}
+
+.filter-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    display: block;
+    color: var(--dark-color);
+}
+
+/* ==========================================================================
+   DETALLES DE PRODUCTO
+   ========================================================================== */
+
+.product-detail-image {
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.product-detail-info {
+    padding: 1.5rem;
+}
+
+.product-detail-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    color: var(--dark-color);
+}
+
+.product-detail-price {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+}
+
+.product-detail-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #555;
+    margin-bottom: 1.5rem;
+}
+
+.product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.product-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.product-meta-label {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.product-meta-value {
+    color: #555;
+}
+
+/* ==========================================================================
+   PERFIL DE USUARIO
+   ========================================================================== */
+
+.user-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #6c5b7b 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* ==========================================================================
+   TABLA DE PRODUCTOS
+   ========================================================================== */
+
+.products-table {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.products-table th {
+    background-color: var(--light-color);
+    font-weight: 600;
+    padding: 0.75rem;
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.products-table td {
+    padding: 0.75rem;
+    vertical-align: middle;
+}
+
+.products-table tr:hover {
+    background-color: rgba(136, 106, 181, 0.05);
+}
+
+.product-thumbnail {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: var(--border-radius);
+}
+
+/* ==========================================================================
+   FORMULARIOS
+   ========================================================================== */
+
+.form-custom {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.form-custom .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-custom label {
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 0.5rem;
+}
+
+.form-custom .form-control,
+.form-custom .form-select {
+    border-radius: var(--border-radius);
+    border: 1px solid #ced4da;
+    padding: 0.75rem;
+    transition: all var(--transition-speed);
+}
+
+.form-custom .form-control:focus,
+.form-custom .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(136, 106, 181, 0.25);
+}
+
+.image-preview {
+    max-width: 300px;
+    margin-top: 1rem;
+    border-radius: var(--border-radius);
+}
+
+/* ==========================================================================
+   BOTONES PERSONALIZADOS
+   ========================================================================== */
+
+.btn-primary-custom {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    transition: all var(--transition-speed);
+}
+
+.btn-primary-custom:hover {
+    background-color: #6c5b7b;
+    border-color: #6c5b7b;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   PAGINACIÓN
+   ========================================================================== */
+
+.pagination-custom {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.pagination-custom .page-item {
+    list-style: none;
+}
+
+.pagination-custom .page-link {
+    color: var(--primary-color);
+    border: 1px solid #dee2e6;
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    transition: all var(--transition-speed);
+}
+
+.pagination-custom .page-link:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.pagination-custom .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+/* ==========================================================================
+   MENSAJES Y ALERTAS
+   ========================================================================== */
+
+.alert-custom {
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+}
+
+.alert-success-custom {
+    background-color: #d4edda;
+    border-left-color: var(--success-color);
+    color: #155724;
+}
+
+.alert-danger-custom {
+    background-color: #f8d7da;
+    border-left-color: var(--danger-color);
+    color: #721c24;
+}
+
+.alert-warning-custom {
+    background-color: #fff3cd;
+    border-left-color: var(--warning-color);
+    color: #856404;
+}
+
+.alert-info-custom {
+    background-color: #d1ecf1;
+    border-left-color: var(--info-color);
+    color: #0c5460;
+}
+
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+
+.text-muted-custom {
+    color: #6c757d !important;
+}
+
+.text-primary-custom {
+    color: var(--primary-color) !important;
+}
+
+.bg-gradient-custom {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #6c5b7b 100%);
+}
+
+.shadow-custom {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.shadow-hover-custom:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    transition: all var(--transition-speed);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .product-card-img {
+        height: 150px;
+    }
+
+    .product-detail-title {
+        font-size: 1.5rem;
+    }
+
+    .product-detail-price {
+        font-size: 2rem;
+    }
+
+    .user-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card-value {
+        font-size: 2rem;
+    }
+}
+
+/* ==========================================================================
+   ANIMACIONES
+   ========================================================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+/* ==========================================================================
+   LOADER / SPINNER
+   ========================================================================== */
+
+.loader {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 2rem auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
