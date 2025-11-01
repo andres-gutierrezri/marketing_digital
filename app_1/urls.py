@@ -23,4 +23,19 @@ urlpatterns = [
 
     # Gestión de sesiones
     path('terminate-session/<str:session_key>/', views.terminate_session, name='terminate_session'),
+
+    # ========================================================================
+    # E-COMMERCE ROUTES
+    # ========================================================================
+
+    # Dashboard de E-commerce
+    path('ecommerce/dashboard/', views.DashboardView.as_view(), name='ecommerce_dashboard'),
+
+    # Productos
+    path('products/', views.ProductListView.as_view(), name='product_list'),
+    path('product/<int:pk>/', views.ProductDetailView.as_view(), name='product_detail'),
+    path('product/create/', views.ProductCreateView.as_view(), name='product_create'),
+
+    # Perfil de usuario
+    path('profile/', views.UserProfileView.as_view(), name='user_profile'),
 ]
